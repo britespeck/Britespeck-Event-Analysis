@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Britespeck | Predictive Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Theme Variables - Neutral Channels (Default to Light) */
+            --bg-app: 248, 250, 252;
+            --bg-surface: 255, 255, 255;
+            --text-primary: 30, 41, 59;
+            --text-secondary: 100, 116, 139;
+            --border-dim: 226, 232, 240;
+            --border-hard: 203, 213, 225;
+            
+            /* Tile Specific Variables (Managed by JS) */
+            --tile-bg: 255, 255, 255;
+            --tile-active-bg: rgba(0, 0, 0, 0.04);
+
+            /* Scrollbar */
+            --sb-thumb: rgba(30, 41, 59, 0.3);
+            --sb-thumb-hover: rgba(30, 41, 59, 0.5);
+
+            /* BriteSpeck Core Color - Tiffany Blue Profile */
+            --britespeck-teal: #0ABAB5;
+            --britespeck-teal-dark: #088a86;
+            --britespeck-teal-glow: rgba(10, 186, 181, 0.4);
+            
+            /* Alias for consistency */
+            --tiffany-blue: #0ABAB5;
+            --tiffany-blue-dark: #088a86;
+            --tiffany-blue-glow: rgba(10, 186, 181, 0.4);
+        }
+
+        .theme-bg { background-color: rgb(var(--bg-app)); }
+        .theme-surface { background-color: rgb(var(--bg-surface)); }
+        .theme-text { color: rgb(var(--text-primary)); }
+        .theme-text-muted { color: rgb(var(--text-secondary)); }
+        .theme-border { border-color: rgb(var(--border-dim)); }
+        .theme-border-hard { border-color: rgb(var(--border-hard)); }
+
+        .text-britespeck-teal { color: var(--britespeck-teal); }
+        .text-tiffany-blue { color: var(--tiffany-blue); }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: rgb(var(--bg-app));
+            color: rgb(var(--text-primary));
+            scroll-behavior: smooth;
+            transition: background-color 0.3s ease;
+        }
+
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--sb-thumb);
+            border-radius: 20px;
+            border: 3px solid transparent;
+            background-clip: content-box;
+            transition: background-color 0.2s ease;
+        }
+        ::-webkit-scrollbar-thumb:hover { background-color: var(--sb-thumb-hover); }
+
+        /* Status Badge Definitions - Reconciled is Tiffany Blue */
+        .bg-britespeck-teal-filled {
+            background: linear-gradient(180deg, #0ABAB5 0%, #088a86 100%);
+            color: white;
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                0 4px 15px -4px rgba(10, 186, 181, 0.6);
+        }
+
+        .bg-unreconciled-filled {
+            background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+            color: white;
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.4),
+                0 4px 15px -4px rgba(249, 115, 22, 0.6);
+        }
+
+        @keyframes emergency-pulse {
+            0% { opacity: 1; transform: scale(1); filter: brightness(1); }
+            50% { opacity: 0.95; transform: scale(0.99); filter: brightness(1.15); box-shadow: 0 0 12px rgba(249, 115, 22, 0.5); }
+            100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+        }
+        .unreconciled-pulse {
+            animation: emergency-pulse 2s infinite ease-in-out;
+        }
+
+        /* 3D Effects */
+        .perspective-1000 { perspective: 1000px; }
+        .hover-3d {
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            will-change: transform, box-shadow, border-color;
+        }
+        .hover-3d:hover {
+            transform: translateY(-8px) scale(1.01);
+            /* Restored "Light up behind" effect with Tiffany Blue shadow */
+            box-shadow: 0 30px 80px -15px rgba(10, 186, 181, 0.4), 0 10px 20px -5px rgba(0, 0, 0, 0.04);
+            border-color: rgba(10, 186, 181, 0.3) !important;
+        }
+
+        /* Specific Hover Glow for Reconciled */
+        .hover-reconciled:hover {
+            box-shadow: 0 30px 80px -15px rgba(10, 186, 181, 0.5), 0 10px 20px -5px rgba(0, 0, 0, 0.04);
+            border-color: rgba(10, 186, 181, 0.4) !important;
+        }
+
+        /* Vivid Tiffany Blue Plastic 3D Button Style - Refined for Flatter surface */
+        .plastic-tiffany-btn {
+            background: linear-gradient(180deg, #0ABAB5 0%, #088a86 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.4),
+                inset 0 -2px 0 0 rgba(0, 0, 0, 0.15),
+                0 4px 12px -2px rgba(10, 186, 181, 0.4),
+                0 10px 25px -10px rgba(0, 0, 0, 0.25);
+        }
+        .plastic-tiffany-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(180deg, #10cfc8 0%, #0ABAB5 100%);
+            box-shadow: 
+                inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.5),
+                inset 0 -2px 0 0 rgba(0, 0, 0, 0.2),
+                0 8px 20px -5px rgba(10, 186, 181, 0.5),
+                0 15px 35px -15px rgba(0, 0, 0, 0.3);
+        }
+        .plastic-tiffany-btn:active {
+            transform: translateY(1.5px);
+            box-shadow: inset 0 3px 6px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        /* Subtler, flatter top gloss highlight */
+        .plastic-tiffany-btn::after, .plastic-surface-btn::after, .plastic-indigo-btn::after {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 1px;
+            right: 1px;
+            height: 45%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%);
+            border-radius: inherit; /* Follows the button shape instead of being circular */
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* White/Surface Plastic 3D Button Style - Refined for Flatter surface */
+        .plastic-surface-btn {
+            background: linear-gradient(180deg, rgb(var(--bg-surface)) 0%, rgb(var(--border-dim)) 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.9),
+                inset 0 -2px 0 0 rgba(0, 0, 0, 0.04),
+                0 4px 10px -2px rgba(0, 0, 0, 0.08);
+        }
+        .plastic-surface-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(180deg, rgb(var(--bg-surface)) 20%, rgb(var(--bg-app)) 100%);
+            box-shadow: 
+                inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95),
+                inset 0 -2px 0 0 rgba(0, 0, 0, 0.06),
+                0 8px 18px -5px rgba(0, 0, 0, 0.1);
+        }
+        .plastic-surface-btn:active {
+            transform: translateY(1px);
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.1), 0 1px 1px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        /* 3D Plastic Tile Menu Items */
+        .plastic-tile {
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: visible !important;
+            border: 1px solid rgb(var(--border-dim));
+            background: rgb(var(--tile-bg));
+            backdrop-filter: blur(10px);
+            /* Initial "Back" state */
+            transform: translateY(0) scale(1);
+            box-shadow: 
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -3px 0 0 rgba(0, 0, 0, 0.05),
+                0 4px 10px -2px rgba(0, 0, 0, 0.08);
+        }
+
+        .plastic-tile:hover {
+            transform: translateY(0) scale(1.02); 
+            z-index: 50;
+            background: rgb(var(--tile-bg));
+            box-shadow: 
+                inset 0 1px 2px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -2px 0 0 rgba(0, 0, 0, 0.05),
+                0 14px 28px -10px rgba(0, 0, 0, 0.1);
+            border-color: rgb(var(--border-hard));
+        }
+
+        /* LIGHT UP LOGO ONLY ON HOVER */
+        .plastic-tile:hover .category-icon {
+            color: var(--item-hover-color) !important;
+        }
+
+        .plastic-tile:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: 
+                inset 0 4px 8px 0 rgba(0, 0, 0, 0.15),
+                0 2px 4px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .plastic-tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .menu-ledge {
+            position: relative;
+            background: rgba(0, 0, 0, 0.015);
+            border-radius: 24px;
+            padding: 4px;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
+    "recharts": "https://esm.sh/recharts@^3.7.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.40.0",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="theme-bg">
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
